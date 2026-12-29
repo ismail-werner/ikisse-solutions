@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sky" data-buttons="tonal" data-motion="" class="m-enter mo-js m-enter-done mo-safe" data-mode="light" style="--g-kl: 1.000; --g-k: 1.000; --g-kp: 0.080; --g-kd: 1.000;" data-tone="light" data-moments-ready="2" data-ready="1"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Astrel: AI flight software for satellites</title>
+<meta name="description" content="Astrel runs on the satellite's own computer, finds faults and plans recovery in seconds, and keeps the mission going between ground passes.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Astrel: AI flight software for satellites">
+<meta property="og:description" content="Fault detection and recovery that runs on board, between ground passes.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffffff">
+<!-- <link rel="canonical" href="https://[the client's domain]/"> -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400..700&amp;family=JetBrains+Mono:wght@400..500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #ffffff; --p-surface: #f4f4f4; --p-ink: #111111; --p-muted: #6b6b6b;
+  --p-accent: #1a4be0; --p-accent-ink: #ffffff; --p-action: #1a4be0; --p-action-ink: #ffffff;
+  --p-inv-bg: #111111; --p-inv-surface: #1e1e1e; --p-inv-ink: #ffffff; --p-inv-muted: #9a9a9a;
+  --p-inv-accent: #ffffff; --p-inv-accent-ink: #111111; --p-inv-action: #ffffff; --p-inv-action-ink: #111111;
+  --font-display: "Epilogue", system-ui, sans-serif;
+  --font-text: "Epilogue", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.045em;
+  --ly-scale: 0.97;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/terminal-run/fragment.css">
+<link rel="stylesheet" href="assets/diagrams/diagram.css">
+<link rel="stylesheet" href="assets/moments/liquid-type/moment.css">
+<link rel="stylesheet" href="assets/moments/counter-rolls/moment.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/liquid-type/moment.js">
+<link rel="modulepreload" href="assets/moments/counter-rolls/moment.js">
+<style>
+/* hero window: an operations console drawn in HTML */
+.hero .hero__c .hero__lead { color: var(--p-ink); }
+.hero__window { background: linear-gradient(#0b1230, #1a3a8f 70%, #3a6fd6); }
+.d-win { background: #fff; color: #16181a; border-radius: 12px; overflow: hidden; font: 400 14px/1.4 var(--font-text); text-align: left; }
+.d-win--dark { background: #12151c; color: #eceef0; box-shadow: 0 0 0 1px rgb(255 255 255 / .08), 0 30px 70px -30px rgb(0 0 0 / .8); }
+.d-win__bar { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; border-bottom: 1px solid rgb(255 255 255 / .07); font-size: 13px; color: #9aa0a6; }
+.d-win__bar b { color: #eceef0; font-weight: 500; } .d-win__bar .sp { flex: 1; }
+.d-win__dots { display: flex; gap: 6px; } .d-win__dots i { width: 10px; height: 10px; border-radius: 50%; background: #3a3e43; }
+.d-win__body { display: grid; grid-template-columns: 250px 1fr; min-height: 420px; }
+.fleet { border-right: 1px solid rgb(255 255 255 / .07); padding: 10px; display: grid; align-content: start; gap: 2px; }
+.fleet .q { height: 34px; margin-bottom: 6px; border-radius: 9px; background: rgb(255 255 255 / .06); display: flex; align-items: center; padding: 0 10px; color: #8d9399; font-size: 13px; }
+.fleet .t { display: grid; grid-template-columns: 30px 1fr auto; gap: 1px 10px; padding: 9px 8px; border-radius: 9px; font-size: 13px; }
+.fleet .t.is-on { background: rgb(255 255 255 / .07); }
+.fleet .t i { grid-row: 1 / span 2; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 600 12px/1 var(--font-text); font-style: normal; color: #0c0d0f; }
+.fleet .t b { font-weight: 500; color: #eceef0; } .fleet .t time { color: #8d9399; font-size: 13px; }
+.fleet .t span { grid-column: 2 / -1; color: #8d9399; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.convo { display: grid; min-width: 0; align-content: start; }
+.d-chat { display: grid; gap: 8px; align-content: start; padding: 14px 18px; font-size: 14px; }
+.d-msg { max-width: 86%; padding: 10px 14px; border-radius: 16px; background: #22262b; color: #e9ecee; line-height: 1.45; }
+.d-msg--me { justify-self: end; background: #f2f2f0; color: #121314; border-bottom-right-radius: 6px; max-width: 78%; }
+.d-msg--bot { border-bottom-left-radius: 6px; }
+.d-msg small { display: inline; margin-left: 8px; font-size: 13px; opacity: .6; white-space: nowrap; }
+.d-tool { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #9aa0a6; }
+.d-tool::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; }
+.acts { display: flex; gap: 8px; } .acts span { height: 30px; padding: 0 12px; border-radius: var(--r-btn); display: inline-flex; align-items: center; font-size: 13px; font-weight: 500; background: #1a4be0; color: #fff; }
+.acts span + span { background: #e9e9e9; color: #111; }
+.d-win .loop-pause:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+@media (max-width: 639px) {
+  .d-win__body { grid-template-columns: 1fr; } .fleet { display: none; }
+  .d-win__bar .sp ~ span, .d-msg--bot small, .d-tool { display: none; } .d-chat { font-size: 13px; padding: 12px 14px; }
+}
+
+/* statement section */
+#autonomy .mo-lt__type { font-size: clamp(40px, 5vw, 72px); line-height: 1.02; letter-spacing: var(--display-tracking-xl); max-width: 14ch; }
+#autonomy .panel, #faq .panel, #orbit .frame, #how .frame { --p-h: 520px; height: 100%; min-height: 520px; }
+@media (max-width: 639px) { #autonomy .panel, #faq .panel, #orbit .frame, #how .frame { --p-h: 0px; height: auto; min-height: 0; aspect-ratio: 4 / 3; } }
+#autonomy .btn-row, #autonomy .section-head { margin-top: 0; }
+
+/* card tiles */
+#platform .panel { --p-h: 440px; height: var(--p-h); }
+#platform .dg { height: 100%; }
+.tile-ui { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; }
+.pass { width: min(100%, 400px); background: #12151c; color: #eceef0; border-radius: 14px; padding: 18px 20px; display: grid; gap: 12px; box-shadow: 0 0 0 1px rgb(255 255 255 / .08); }
+.pass__top { display: flex; justify-content: space-between; font-size: 13px; color: #9aa0a6; }
+.pass__top b { font-weight: 500; color: #eceef0; }
+.pass__clock { font: 500 52px/1 var(--font-mono); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.pass__bar { height: 6px; border-radius: 99px; background: rgb(255 255 255 / .1); overflow: hidden; }
+.pass__bar i { display: block; height: 100%; width: var(--w, 40%); background: #5d86ff; border-radius: 99px; }
+.pass__q { display: grid; gap: 0; font-size: 13px; }
+.pass__q span { display: flex; justify-content: space-between; padding: 6px 0; border-top: 1px solid rgb(255 255 255 / .08); color: #aeb3b8; }
+.pass__q b { font-weight: 500; color: #fff; font-variant-numeric: tabular-nums; }
+.rank { width: min(100%, 400px); background: #12151c; color: #eceef0; border-radius: 14px; padding: 8px 8px; display: grid; box-shadow: 0 0 0 1px rgb(255 255 255 / .08); }
+.rank__row { display: grid; grid-template-columns: 24px 1fr 88px 36px; align-items: center; gap: 12px; padding: 11px 12px; font-size: 14px; border-radius: 10px; }
+.rank__row + .rank__row { border-top: 1px solid rgb(255 255 255 / .06); }
+.rank__row.is-first { background: rgb(255 255 255 / .06); }
+.rank__n { color: #8d9399; font-variant-numeric: tabular-nums; }
+.rank__bar { height: 6px; border-radius: 99px; background: rgb(255 255 255 / .1); overflow: hidden; } .rank__bar i { display: block; height: 100%; width: var(--w); background: #5d86ff; }
+.rank__row.is-low .rank__bar i { background: #f3c98b; }
+.rank b { font-weight: 500; } .rank__s { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }
+@media (max-width: 639px) { #platform .panel { --p-h: 330px; } .pass__clock { font-size: 40px; } .pass { padding: 14px 16px; } }
+
+/* ground contact (dark band) */
+.orbit-stats { display: grid; gap: var(--s-6); margin-top: var(--s-8); }
+.orbit-stat { border-top: 1px solid rgb(255 255 255 / .18); padding-top: var(--s-4); display: grid; gap: var(--s-2); }
+.orbit-stat .t-stat { font: var(--display-weight) var(--t-stat)/1 var(--font-display); letter-spacing: var(--display-tracking); }
+
+/* steps */
+#how .grid { align-items: stretch; }
+</style>
+</head>
+<body>
+<!-- type: software
+     deal: hero centred, nav centre, footer statement, close type, rhythm dark-band, buttons tonal, mark initial, palette white-link-blue, type epilogue, moments liquid-type (autonomy) + counter-rolls (orbit), effect aurora-curtains (hero window ground) -->
+
+<header class="nav nav--centre" data-m-nav="1">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark mark--initial" aria-hidden="true">A</span>Astrel</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#autonomy">Autonomy</a></div>
+      <div class="nav__item"><a class="nav__link" href="#platform">Platform</a></div>
+      <div class="nav__item"><a class="nav__link" href="#orbit">Orbit</a></div>
+      <div class="nav__item"><a class="nav__link" href="#how">Process</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--primary" href="#contact">Request a demo</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg></button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--centred is-still is-entered" data-enter="" aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__c">
+        <a class="pill" href="#autonomy"><span>Built for low Earth orbit</span><span class="muted">See what it decides</span></a>
+        <h1 id="hero-h" aria-label="AI flight software for satellites">AI flight software for satellites</h1>
+        <p class="hero__lead">Astrel finds faults and plans recovery on board, so a satellite keeps working through the 90 minutes between ground passes.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="#contact">Request a demo</a><a class="btn btn--secondary" href="#how">See the process</a></div>
+      </div>
+      <div class="hero__window" data-fx="aurora-curtains" data-fx-seed="11" role="img" aria-label="Astrel's console moving a satellite's pointing load off a failing reaction wheel" style="isolation: isolate; padding-bottom: calc(44px);" data-fx-mounted="aurora-curtains" data-ui-pause-room=""><canvas class="fx-canvas" aria-hidden="true" style="position: absolute; inset: 0px; width: 100%; height: 100%; display: block; z-index: -1; pointer-events: none; opacity: 1; transition: opacity 0.5s; border-radius: inherit; image-rendering: auto;" width="1280" height="316"></canvas>
+        <div class="ly-piece d-win d-win--dark" aria-hidden="true">
+          <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span><b>Vela-3</b> · Orbit 4,218</span><span class="sp"></span><span>Low Earth orbit · 14:02 UTC</span></div>
+          <div class="d-win__body">
+            <div class="fleet">
+              <div class="q">Search satellites</div>
+              <div class="t is-on"><i style="background:#9fc0ff">V3</i><b>Vela-3</b><time>14:02</time><span>Wheel 2 drag rising, handled</span></div>
+              <div class="t"><i style="background:#9fd3b5">M1</i><b>Marlin-1</b><time>13:48</time><span>All systems nominal</span></div>
+              <div class="t"><i style="background:#f3c98b">T4</i><b>Tern-4</b><time>13:20</time><span>Battery at 61%, charging</span></div>
+            </div>
+            <div class="convo" style="position: relative; padding-bottom: calc(44px);" data-ui-pause-room="">
+              <div class="d-chat" data-ly-steps="900">
+                <div class="d-msg d-msg--me">Why did the wheel 2 current rise?</div>
+                <div class="d-tool" data-step="">Reading 12 s of telemetry from reaction wheel 2</div>
+                <div class="d-msg d-msg--bot" data-step="" aria-hidden="true" data-ui-ah="">Bearing drag is rising on wheel 2. I moved the pointing load to wheels 1, 3 and 4 and queued a report for your next pass.<small>On board</small></div>
+                <div class="acts" data-step="" aria-hidden="true" data-ui-ah=""><span>Approve</span><span>Review</span></div>
+              </div>
+            <button type="button" class="ui-pause loop-pause ui-pause--below" aria-label="Pause animation" title="Pause animation"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.25" y="3.25" width="2.75" height="9.5" rx="0.9"></rect><rect x="9" y="3.25" width="2.75" height="9.5" rx="0.9"></rect></svg></button></div>
+          </div>
+        </div>
+      <button type="button" class="ui-pause loop-pause ui-pause--below" aria-label="Pause animation" title="Pause animation"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.25" y="3.25" width="2.75" height="9.5" rx="0.9"></rect><rect x="9" y="3.25" width="2.75" height="9.5" rx="0.9"></rect></svg></button></div>
+    </div></div>
+  </section>
+
+  <section class="section" id="autonomy" aria-labelledby="autonomy-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-7 mo-lt" data-moment="liquid-type" data-moment-mounted="1">
+          <div class="section-head">
+            <h2 id="autonomy-h" class="mo-lt__type">Software that decides on board</h2>
+            <p>A satellite in low orbit is out of reach for most of the day. Astrel reads its own telemetry, rules out false alarms and acts within seconds.</p>
+            <ul class="rows">
+              <li><span class="rows__name">Detect</span><p>Reads every sensor and bus on the satellite.</p></li>
+              <li><span class="rows__name">Decide</span><p>Picks a recovery from the rules you set.</p></li>
+              <li><span class="rows__name">Report</span><p>Sends the full log at the next pass.</p></li>
+            </ul>
+            <a class="link" href="#platform">See what it does on board</a>
+          </div>
+        </div>
+        <div class="panel span-5 start-8">
+          <img class="frame__img" src="assets/img/photo-f152356890.webp" sizes="(max-width: 639px) 100vw, 520px" width="1280" height="853" alt="Stars above the glowing edge of Earth's atmosphere, seen from orbit" loading="eager" decoding="async" data-source="stand-in" data-subject="Earth's atmosphere from orbit">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section g2" style="--hm: 3" id="platform" aria-labelledby="platform-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="platform-h">Four jobs on board. <span class="muted">All of them run with no ground link.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-6">
+            <h3>Astrel flags faults on every bus</h3>
+            <p>It reads every bus and sensor, so a failing wheel is flagged long before it trips.</p>
+            <div class="panel"><div class="stage"><div class="at-rise fit" style="--fit-max:440px;--ax:max(24px, 50% - 220px);--ay:32px;--ay-sm:16px" data-ui-loop="">
+              <div class="ui ui-panel ui-term" data-ui="terminal-run">
+                <div class="ui-term__head">
+                  <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="ui-term__title">astrel/obc</span>
+                  <span class="ui-meta">on board</span>
+                  <span class="ui-spacer"></span>
+                </div>
+                <div class="ui-term__screen" data-term-screen="">
+                  <div class="ui-term__track" data-term-track="" style="">
+                    <div class="ui-term__ln ui-term__cmd"><span class="ui-term__cwd">~/<span class="ui-term__up">vela/</span>obc</span><span class="ui-term__sig">$</span><span class="ui-term__typed" data-term-cmd="">astrel scan --all</span></div>
+                    <div class="ui-term__ln ui-term__meter" data-term-out="" data-term-meter=""><span class="ui-term__bar" style="--p:1"><i></i></span><span class="ui-term__count" data-term-count="">4 of 4 buses</span></div>
+                    <div class="ui-term__ln ui-term__log" data-term-out="" data-term-step=""><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"></path></svg><span class="ui-term__path">power/battery</span><span class="ui-term__n">12 checks</span><span class="ui-term__t">41ms</span></div>
+                    <div class="ui-term__ln ui-term__log" data-term-out="" data-term-step=""><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"></path></svg><span class="ui-term__path">radio/downlink</span><span class="ui-term__n">9 checks</span><span class="ui-term__t">28ms</span></div>
+                    <div class="ui-term__ln ui-term__log" data-term-out="" data-term-step=""><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"></path></svg><span class="ui-term__path">adcs/wheel-2</span><span class="ui-term__n">drag +14%</span><span class="ui-term__t">64ms</span></div>
+                    <div class="ui-term__ln ui-term__log" data-term-out="" data-term-step=""><svg class="ui-term__tick" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"></path></svg><span class="ui-term__path">thermal/panels</span><span class="ui-term__n">7 checks</span><span class="ui-term__t">19ms</span></div>
+                    <div class="ui-term__ln ui-term__gap" data-term-out="" aria-hidden="true"></div>
+                    <div class="ui-term__ln ui-term__sum" data-term-out=""><span class="ui-term__key">Buses</span><span class="ui-term__val">4 scanned</span><span class="ui-term__dim">(4)</span></div>
+                    <div class="ui-term__ln ui-term__sum" data-term-out=""><span class="ui-term__key">Faults</span><span class="ui-term__val">1 flagged</span><span class="ui-term__dim">(wheel 2)</span></div>
+                    <div class="ui-term__ln ui-term__done" data-term-out="" data-term-done=""><span class="ui-term__ok"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.3 2.4 2.4 4.6-5"></path></svg></span><b>Handled</b><span class="ui-term__dim">in 0.9s</span></div>
+                    <div class="ui-term__ln ui-term__cmd" data-term-next=""><span class="ui-term__cwd">~/<span class="ui-term__up">vela/</span>obc</span><span class="ui-term__sig">$</span><span class="ui-term__typed"></span><i class="ui-term__caret" aria-hidden="true"></i></div>
+                  </div>
+                </div>
+              </div>
+            </div></div></div>
+          </article>
+          <article class="card card--row card--open span-6">
+            <h3>Astrel counts down to the next pass</h3>
+            <p>It queues data and commands for the pass, ranked by what the mission needs first.</p>
+            <div class="panel"><div class="tile-ui" role="img" aria-label="Next ground contact in 7 minutes 42 seconds, with three items queued">
+              <div class="pass" aria-hidden="true">
+                <div class="pass__top"><span>Next contact</span><b>Svalbard · 38° elevation</b></div>
+                <div class="pass__clock" data-clock="462">00:07:36</div>
+                <div class="pass__bar"><i data-bar="" style="--w: 62.779220779220786%;"></i></div>
+                <div class="pass__q"><span>Downlink<b>1.2 GB</b></span><span>Wheel 2 report<b>Priority</b></span><span>Uplink<b>3 commands</b></span></div>
+              </div>
+            </div></div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-6">
+          <h3>Astrel ranks your fleet by health</h3>
+          <p>One score per satellite, so operators open the one that needs them first.</p>
+          <div class="panel"><div class="tile-ui" role="img" aria-label="Four satellites ranked by health score: Marlin-1 98, Vela-3 94, Sable-2 81, Tern-4 57">
+            <div class="rank" aria-hidden="true">
+              <div class="rank__row is-first"><span class="rank__n">1</span><b>Marlin-1</b><span class="rank__bar"><i style="--w:98%"></i></span><span class="rank__s">98</span></div>
+              <div class="rank__row"><span class="rank__n">2</span><b>Vela-3</b><span class="rank__bar"><i style="--w:94%"></i></span><span class="rank__s">94</span></div>
+              <div class="rank__row"><span class="rank__n">3</span><b>Sable-2</b><span class="rank__bar"><i style="--w:81%"></i></span><span class="rank__s">81</span></div>
+              <div class="rank__row is-low"><span class="rank__n">4</span><b>Tern-4</b><span class="rank__bar"><i style="--w:57%"></i></span><span class="rank__s">57</span></div>
+            </div>
+          </div></div>
+        </article>
+        <article class="card card--row card--open span-6">
+          <h3>Astrel fits your flight stack</h3>
+          <p>It builds into your own code, on Linux or an RTOS, in C++, Rust or Python.</p>
+          <div class="panel"><div class="dg is-still" data-dg-still="" data-diagram="{&quot;layout&quot;:&quot;hub&quot;,&quot;alt&quot;:&quot;Astrel connects to Rust, C++, Python, Linux, Docker and GitHub.&quot;,&quot;center&quot;:{&quot;label&quot;:&quot;Astrel&quot;,&quot;icon&quot;:&quot;text:As&quot;},&quot;spokes&quot;:[{&quot;label&quot;:&quot;Rust&quot;,&quot;icon&quot;:&quot;si:rust&quot;},{&quot;label&quot;:&quot;C++&quot;,&quot;icon&quot;:&quot;si:cplusplus&quot;},{&quot;label&quot;:&quot;Python&quot;,&quot;icon&quot;:&quot;si:python&quot;},{&quot;label&quot;:&quot;Linux&quot;,&quot;icon&quot;:&quot;si:linux&quot;},{&quot;label&quot;:&quot;Docker&quot;,&quot;icon&quot;:&quot;si:docker&quot;},{&quot;label&quot;:&quot;GitHub&quot;,&quot;icon&quot;:&quot;si:github&quot;}]}" data-layout="hub" role="img" aria-label="Astrel connects to Rust, C++, Python, Linux, Docker and GitHub." data-tier="n" data-orient="h" data-ground="light" data-dg-ground="rings" style="--dg-cx: 314px; --dg-cy: 301px;"><svg class="dg-svg" width="628" height="602" viewBox="0 0 628 602" aria-hidden="true" focusable="false"><defs><radialGradient id="dgh14"><stop offset="0" class="dg-halo__in"></stop><stop offset="1" class="dg-halo__out"></stop></radialGradient><linearGradient id="dgc15" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="dg-c0"></stop><stop offset="0.55" class="dg-c1"></stop><stop offset="1" class="dg-c2"></stop></linearGradient><linearGradient id="dgc16" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="dg-c0"></stop><stop offset="0.55" class="dg-c1"></stop><stop offset="1" class="dg-c2"></stop></linearGradient><linearGradient id="dgc17" gradientUnits="userSpaceOnUse" x1="422.3" y1="502.1" x2="382" y2="427.3"><stop offset="0" class="dg-c0"></stop><stop offset="0.55" class="dg-c1"></stop><stop offset="1" class="dg-c2"></stop></linearGradient><linearGradient id="dgc18" gradientUnits="userSpaceOnUse" x1="301.6" y1="324" x2="263.4" y2="394.9"><stop offset="0" class="dg-c0"></stop><stop offset="0.55" class="dg-c1"></stop><stop offset="1" class="dg-c2"></stop></linearGradient><linearGradient id="dgc19" gradientUnits="userSpaceOnUse" x1="261.5" y1="301" x2="229.1" y2="301"><stop offset="0" class="dg-c0"></stop><stop offset="0.55" class="dg-c1"></stop><stop offset="1" class="dg-c2"></stop></linearGradient><linearGradient id="dgc20" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="dg-c0"></stop><stop offset="0.55" class="dg-c1"></stop><stop offset="1" class="dg-c2"></stop></linearGradient></defs><g class="dg-rings"><circle cx="314" cy="301" r="112" stroke-opacity="0.8370000000000001"></circle><circle cx="314" cy="301" r="224" stroke-opacity="0.431"></circle><circle cx="314" cy="301" r="336" stroke-opacity="0.024"></circle></g><circle class="dg-halo" cx="314" cy="301" r="180.6" fill="url(#dgh14)"></circle><g class="dg-edges"><g class="dg-e"><path class="dg-line" d="M326.4 278L427.1 91"></path><path class="dg-lit" d="M326.4 278L427.1 91" stroke-dasharray="none" style="opacity: 0.584;"></path><path class="dg-glow" d="M326.4 278L427.1 91" stroke="url(#dgc15)" stroke-dasharray="46.7 422.3" stroke-dashoffset="422.3"></path><path class="dg-comet" d="M326.4 278L427.1 91" stroke="url(#dgc15)" stroke-dasharray="85 422.3" stroke-dashoffset="422.3"></path><circle class="dg-spark-halo" r="6" cx="-50" cy="-50"></circle><circle class="dg-spark" r="2.1" cx="-50" cy="-50"></circle></g><g class="dg-e is-run"><path class="dg-line" d="M366.5 301L521 301"></path><path class="dg-lit" d="M366.5 301L521 301" stroke-dasharray="0 0 154.5 156.5" style="opacity: 1;"></path><path class="dg-glow" d="M366.5 301L521 301" stroke="url(#dgc16)" stroke-dasharray="34 318.1" stroke-dashoffset="61.8"></path><path class="dg-comet" d="M366.5 301L521 301" stroke="url(#dgc16)" stroke-dasharray="61.8 318.1" stroke-dashoffset="61.8"></path><circle class="dg-spark-halo" r="6" cx="366.5" cy="301" style="opacity: 0;"></circle><circle class="dg-spark" r="2.1" cx="366.5" cy="301" style="opacity: 0;"></circle></g><g class="dg-e is-run"><path class="dg-line" d="M326.4 324L427.1 511"></path><path class="dg-lit" d="M326.4 324L427.1 511" stroke-dasharray="0 117.3 95.1 214.4" style="opacity: 1;"></path><path class="dg-glow" d="M326.4 324L427.1 511" stroke="url(#dgc17)" stroke-dasharray="46.7 422.3" stroke-dashoffset="-117.3"></path><path class="dg-comet" d="M326.4 324L427.1 511" stroke="url(#dgc17)" stroke-dasharray="85 422.3" stroke-dashoffset="-117.3"></path><circle class="dg-spark-halo" r="6" cx="382" cy="427.3" style="opacity: 1;"></circle><circle class="dg-spark" r="2.1" cx="382" cy="427.3" style="opacity: 1;"></circle></g><g class="dg-e is-run"><path class="dg-line" d="M301.6 324L200.9 511"></path><path class="dg-lit" d="M301.6 324L200.9 511" stroke-dasharray="80.5 214.4" style="opacity: 1;"></path><path class="dg-glow" d="M301.6 324L200.9 511" stroke="url(#dgc18)" stroke-dasharray="46.7 422.3" stroke-dashoffset="-33.8"></path><path class="dg-comet" d="M301.6 324L200.9 511" stroke="url(#dgc18)" stroke-dasharray="85 422.3" stroke-dashoffset="4.5"></path><circle class="dg-spark-halo" r="6" cx="263.4" cy="394.9" style="opacity: 1;"></circle><circle class="dg-spark" r="2.1" cx="263.4" cy="394.9" style="opacity: 1;"></circle></g><g class="dg-e is-run"><path class="dg-line" d="M261.5 301L117 301"></path><path class="dg-lit" d="M261.5 301L117 301" stroke-dasharray="32.4 146.5" style="opacity: 1;"></path><path class="dg-glow" d="M261.5 301L117 301" stroke="url(#dgc19)" stroke-dasharray="31.8 300.1" stroke-dashoffset="-0.6"></path><path class="dg-comet" d="M261.5 301L117 301" stroke="url(#dgc19)" stroke-dasharray="57.8 300.1" stroke-dashoffset="25.4"></path><circle class="dg-spark-halo" r="6" cx="229.1" cy="301" style="opacity: 1;"></circle><circle class="dg-spark" r="2.1" cx="229.1" cy="301" style="opacity: 1;"></circle></g><g class="dg-e"><path class="dg-line" d="M301.6 278L200.9 91"></path><path class="dg-lit" d="M301.6 278L200.9 91" style="opacity: 0;"></path><path class="dg-glow" d="M301.6 278L200.9 91" stroke="url(#dgc20)" stroke-dasharray="46.7 422.3" stroke-dashoffset="422.3"></path><path class="dg-comet" d="M301.6 278L200.9 91" stroke="url(#dgc20)" stroke-dasharray="85 422.3" stroke-dashoffset="422.3"></path><circle class="dg-spark-halo" r="6" cx="-50" cy="-50"></circle><circle class="dg-spark" r="2.1" cx="-50" cy="-50"></circle></g></g><g class="dg-ports"><circle class="dg-port" cx="326.4" cy="278" r="2"></circle><circle class="dg-port" cx="427.1" cy="91" r="2"></circle><circle class="dg-port" cx="366.5" cy="301" r="2"></circle><circle class="dg-port" cx="521" cy="301" r="2"></circle><circle class="dg-port" cx="326.4" cy="324" r="2"></circle><circle class="dg-port" cx="427.1" cy="511" r="2"></circle><circle class="dg-port" cx="301.6" cy="324" r="2"></circle><circle class="dg-port" cx="200.9" cy="511" r="2"></circle><circle class="dg-port" cx="261.5" cy="301" r="2"></circle><circle class="dg-port" cx="117" cy="301" r="2"></circle><circle class="dg-port" cx="301.6" cy="278" r="2"></circle><circle class="dg-port" cx="200.9" cy="91" r="2"></circle></g></svg><div class="dg-nodes" aria-hidden="true"><div class="dg-node dg-node--core-pill is-ink is-hit" data-id="astrel" style="left: 264px; top: 280px;"><span class="dg-ic dg-ic--text" data-icon="text:As">As</span><span class="dg-label">Astrel</span></div><div class="dg-node dg-node--pill" data-id="rust" style="left: 397px; top: 59px;"><span class="dg-ic" data-icon="si:rust"><svg data-ic="ink" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M23.8346 11.7033l-1.0073-.6236a13.7268 13.7268 0 00-.0283-.2936l.8656-.8069a.3483.3483 0 00-.1154-.578l-1.1066-.414a8.4958 8.4958 0 00-.087-.2856l.6904-.9587a.3462.3462 0 00-.2257-.5446l-1.1663-.1894a9.3574 9.3574 0 00-.1407-.2622l.49-1.0761a.3437.3437 0 00-.0274-.3361.3486.3486 0 00-.3006-.154l-1.1845.0416a6.7444 6.7444 0 00-.1873-.2268l.2723-1.153a.3472.3472 0 00-.417-.4172l-1.1532.2724a14.0183 14.0183 0 00-.2278-.1873l.0415-1.1845a.3442.3442 0 00-.49-.328l-1.076.491c-.0872-.0476-.1742-.0952-.2623-.1407l-.1903-1.1673A.3483.3483 0 0016.256.955l-.9597.6905a8.4867 8.4867 0 00-.2855-.086l-.414-1.1066a.3483.3483 0 00-.5781-.1154l-.8069.8666a9.2936 9.2936 0 00-.2936-.0284L12.2946.1683a.3462.3462 0 00-.5892 0l-.6236 1.0073a13.7383 13.7383 0 00-.2936.0284L9.9803.3374a.3462.3462 0 00-.578.1154l-.4141 1.1065c-.0962.0274-.1903.0567-.2855.086L7.744.955a.3483.3483 0 00-.5447.2258L7.009 2.348a9.3574 9.3574 0 00-.2622.1407l-1.0762-.491a.3462.3462 0 00-.49.328l.0416 1.1845a7.9826 7.9826 0 00-.2278.1873L3.8413 3.425a.3472.3472 0 00-.4171.4171l.2713 1.1531c-.0628.075-.1255.1509-.1863.2268l-1.1845-.0415a.3462.3462 0 00-.328.49l.491 1.0761a9.167 9.167 0 00-.1407.2622l-1.1662.1894a.3483.3483 0 00-.2258.5446l.6904.9587a13.303 13.303 0 00-.087.2855l-1.1065.414a.3483.3483 0 00-.1155.5781l.8656.807a9.2936 9.2936 0 00-.0283.2935l-1.0073.6236a.3442.3442 0 000 .5892l1.0073.6236c.008.0982.0182.1964.0283.2936l-.8656.8079a.3462.3462 0 00.1155.578l1.1065.4141c.0273.0962.0567.1914.087.2855l-.6904.9587a.3452.3452 0 00.2268.5447l1.1662.1893c.0456.088.0922.1751.1408.2622l-.491 1.0762a.3462.3462 0 00.328.49l1.1834-.0415c.0618.0769.1235.1528.1873.2277l-.2713 1.1541a.3462.3462 0 00.4171.4161l1.153-.2713c.075.0638.151.1255.2279.1863l-.0415 1.1845a.3442.3442 0 00.49.327l1.0761-.49c.087.0486.1741.0951.2622.1407l.1903 1.1662a.3483.3483 0 00.5447.2268l.9587-.6904a9.299 9.299 0 00.2855.087l.414 1.1066a.3452.3452 0 00.5781.1154l.8079-.8656c.0972.0111.1954.0203.2936.0294l.6236 1.0073a.3472.3472 0 00.5892 0l.6236-1.0073c.0982-.0091.1964-.0183.2936-.0294l.8069.8656a.3483.3483 0 00.578-.1154l.4141-1.1066a8.4626 8.4626 0 00.2855-.087l.9587.6904a.3452.3452 0 00.5447-.2268l.1903-1.1662c.088-.0456.1751-.0931.2622-.1407l1.0762.49a.3472.3472 0 00.49-.327l-.0415-1.1845a6.7267 6.7267 0 00.2267-.1863l1.1531.2713a.3472.3472 0 00.4171-.416l-.2713-1.1542c.0628-.0749.1255-.1508.1863-.2278l1.1845.0415a.3442.3442 0 00.328-.49l-.49-1.076c.0475-.0872.0951-.1742.1407-.2623l1.1662-.1893a.3483.3483 0 00.2258-.5447l-.6904-.9587.087-.2855 1.1066-.414a.3462.3462 0 00.1154-.5781l-.8656-.8079c.0101-.0972.0202-.1954.0283-.2936l1.0073-.6236a.3442.3442 0 000-.5892zm-6.7413 8.3551a.7138.7138 0 01.2986-1.396.714.714 0 11-.2997 1.396zm-.3422-2.3142a.649.649 0 00-.7715.5l-.3573 1.6685c-1.1035.501-2.3285.7795-3.6193.7795a8.7368 8.7368 0 01-3.6951-.814l-.3574-1.6684a.648.648 0 00-.7714-.499l-1.473.3158a8.7216 8.7216 0 01-.7613-.898h7.1676c.081 0 .1356-.0141.1356-.088v-2.536c0-.074-.0536-.0881-.1356-.0881h-2.0966v-1.6077h2.2677c.2065 0 1.1065.0587 1.394 1.2088.0901.3533.2875 1.5044.4232 1.8729.1346.413.6833 1.2381 1.2685 1.2381h3.5716a.7492.7492 0 00.1296-.0131 8.7874 8.7874 0 01-.8119.9526zM6.8369 20.024a.714.714 0 11-.2997-1.396.714.714 0 01.2997 1.396zM4.1177 8.9972a.7137.7137 0 11-1.304.5791.7137.7137 0 011.304-.579zm-.8352 1.9813l1.5347-.6824a.65.65 0 00.33-.8585l-.3158-.7147h1.2432v5.6025H3.5669a8.7753 8.7753 0 01-.2834-3.348zm6.7343-.5437V8.7836h2.9601c.153 0 1.0792.1772 1.0792.8697 0 .575-.7107.7815-1.2948.7815zm10.7574 1.4862c0 .2187-.008.4363-.0243.651h-.9c-.09 0-.1265.0586-.1265.1477v.413c0 .973-.5487 1.1846-1.0296 1.2382-.4576.0517-.9648-.1913-1.0275-.4717-.2704-1.5186-.7198-1.8436-1.4305-2.4034.8817-.5599 1.799-1.386 1.799-2.4915 0-1.1936-.819-1.9458-1.3769-2.3153-.7825-.5163-1.6491-.6195-1.883-.6195H5.4682a8.7651 8.7651 0 014.907-2.7699l1.0974 1.151a.648.648 0 00.9182.0213l1.227-1.1743a8.7753 8.7753 0 016.0044 4.2762l-.8403 1.8982a.652.652 0 00.33.8585l1.6178.7188c.0283.2875.0425.577.0425.8717zm-9.3006-9.5993a.7128.7128 0 11.984 1.0316.7137.7137 0 01-.984-1.0316zm8.3389 6.71a.7107.7107 0 01.9395-.3625.7137.7137 0 11-.9405.3635z"></path></svg></span><span class="dg-label">Rust</span></div><div class="dg-node dg-node--pill" data-id="c" style="left: 521px; top: 285px;"><span class="dg-ic" data-icon="si:cplusplus"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0.854 -0.557 22.294 25.113" fill="#00599C" aria-hidden="true" focusable="false"><path d="M22.394 6c-.167-.29-.398-.543-.652-.69L12.926.22c-.509-.294-1.34-.294-1.848 0L2.26 5.31c-.508.293-.923 1.013-.923 1.6v10.18c0 .294.104.62.271.91.167.29.398.543.652.69l8.816 5.09c.508.293 1.34.293 1.848 0l8.816-5.09c.254-.147.485-.4.652-.69.167-.29.27-.616.27-.91V6.91c.003-.294-.1-.62-.268-.91zM12 19.11c-3.92 0-7.109-3.19-7.109-7.11 0-3.92 3.19-7.11 7.11-7.11a7.133 7.133 0 016.156 3.553l-3.076 1.78a3.567 3.567 0 00-3.08-1.78A3.56 3.56 0 008.444 12 3.56 3.56 0 0012 15.555a3.57 3.57 0 003.08-1.778l3.078 1.78A7.135 7.135 0 0112 19.11zm7.11-6.715h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79zm2.962 0h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79z"></path></svg></span><span class="dg-label">C++</span></div><div class="dg-node dg-node--pill" data-id="python" style="left: 389px; top: 511px;"><span class="dg-ic" data-icon="si:python"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#3776AB" aria-hidden="true" focusable="false"><path d="M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z"></path></svg></span><span class="dg-label">Python</span></div><div class="dg-node dg-node--pill" data-id="linux" style="left: 152px; top: 511px;"><span class="dg-ic" data-icon="si:linux"><svg xmlns="http://www.w3.org/2000/svg" viewBox="1.68 -0.551 20.817 24.95" fill="#FCC624" aria-hidden="true" focusable="false"><path d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z"></path></svg></span><span class="dg-label">Linux</span></div><div class="dg-node dg-node--pill" data-id="docker" style="left: 24px; top: 285px;"><span class="dg-ic" data-icon="si:docker"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#2496ED" aria-hidden="true" focusable="false"><path d="M13.983 11.078h2.119a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.119a.185.185 0 00-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 00.186-.186V3.574a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m0 2.716h2.118a.187.187 0 00.186-.186V6.29a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 00.184-.186V6.29a.185.185 0 00-.185-.185H8.1a.185.185 0 00-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 00.185-.186V6.29a.185.185 0 00-.185-.185H5.136a.186.186 0 00-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 00.185-.185V9.006a.185.185 0 00-.184-.186h-2.12a.186.186 0 00-.186.186v1.887c0 .102.084.185.186.185m-2.92 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.082.185.185.185M23.763 9.89c-.065-.051-.672-.51-1.954-.51-.338.001-.676.03-1.01.087-.248-1.7-1.653-2.53-1.716-2.566l-.344-.199-.226.327c-.284.438-.49.922-.612 1.43-.23.97-.09 1.882.403 2.661-.595.332-1.55.413-1.744.42H.751a.751.751 0 00-.75.748 11.376 11.376 0 00.692 4.062c.545 1.428 1.355 2.48 2.41 3.124 1.18.723 3.1 1.137 5.275 1.137.983.003 1.963-.086 2.93-.266a12.248 12.248 0 003.823-1.389c.98-.567 1.86-1.288 2.61-2.136 1.252-1.418 1.998-2.997 2.553-4.4h.221c1.372 0 2.215-.549 2.68-1.009.309-.293.55-.65.707-1.046l.098-.288Z"></path></svg></span><span class="dg-label">Docker</span></div><div class="dg-node dg-node--pill" data-id="github" style="left: 147px; top: 59px;"><span class="dg-ic" data-icon="si:github"><svg data-ic="ink" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg></span><span class="dg-label">GitHub</span></div></div></div></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section ground-inverse" id="orbit" aria-labelledby="orbit-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-6 stack-6">
+          <div class="section-head">
+            <h2 id="orbit-h">Ground contact is short.</h2>
+            <p>One loop of low orbit takes about 90 minutes, and a pass over one station lasts about ten. The rest of the time the satellite decides alone.</p>
+          </div>
+          <div class="orbit-stats" data-moment="counter-rolls" data-moment-mounted="1">
+            <div class="orbit-stat"><p class="t-stat mo-cr is-on" aria-label="90"><span class="mo-cr__col" aria-hidden="true"><span class="mo-cr__strip"><span>9</span><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></span></span><span class="mo-cr__col" aria-hidden="true"><span class="mo-cr__strip"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span></span></span></p><p class="t-small muted">minutes for one loop of low Earth orbit</p></div>
+            <div class="orbit-stat"><p class="t-stat mo-cr is-on" aria-label="10"><span class="mo-cr__col" aria-hidden="true"><span class="mo-cr__strip"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span></span></span><span class="mo-cr__col" aria-hidden="true"><span class="mo-cr__strip"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span></span></span></p><p class="t-small muted">minutes, at most, for one pass over a station</p></div>
+          </div>
+        </div>
+        <div class="frame frame--photo span-5 start-8">
+          <img class="frame__img" src="assets/img/photo-f185395772-960.webp" sizes="(max-width: 639px) 100vw, 520px" width="960" height="640" alt="City lights across a dark continent, seen from low orbit" loading="eager" decoding="async" data-source="stand-in" data-subject="a city at night from orbit">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="how-h">Process from simulation to orbit</h2><p>Every build is tested on the ground against your own telemetry before it flies.</p></div>
+      <div class="grid">
+        <ul class="rows span-7">
+          <li><span class="rows__name">Simulate</span><p>Replay real telemetry against a model of your satellite.</p></li>
+          <li><span class="rows__name">Verify</span><p>Each decision is logged with the readings behind it.</p></li>
+          <li><span class="rows__name">Upload</span><p>Send the build in a normal pass, with a rollback on board.</p></li>
+        </ul>
+        <div class="frame frame--photo span-5 start-8">
+          <img class="frame__img" src="assets/img/photo-f150706880-960.webp" srcset="assets/img/photo-f150706880-500.webp 500w, assets/img/photo-f150706880-960.webp 960w, assets/img/photo-f150706880.webp 1280w" sizes="(max-width: 639px) 100vw, 50vw" width="1280" height="853" alt="A robotic arm above a coastline, seen from orbit" loading="eager" decoding="async" data-source="stand-in" data-subject="orbital hardware above Earth">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="faq-h">Questions from operators</h2></div>
+      <div class="grid">
+      <div class="faq span-7">
+        <div class="faq__item"><h3>Does Astrel need a ground link?</h3><p>No. It runs on the satellite and sends its log at the next pass.</p></div>
+        <div class="faq__item"><h3>Can operators overrule Astrel?</h3><p>Yes. Every action follows a rule you set, and any rule can ask for approval first.</p></div>
+        <div class="faq__item"><h3>Which satellites does Astrel fly on?</h3><p>Small satellites in low Earth orbit with a Linux or RTOS flight computer.</p></div>
+        <div class="faq__item"><h3>How do we start with Astrel?</h3><p>Request a demo. We replay your telemetry and show what Astrel would have flagged.</p></div>
+      </div>
+      <div class="panel span-5 start-8">
+        <img class="frame__img" src="assets/img/photo-f153456016.webp" srcset="assets/img/photo-f153456016-500.webp 500w, assets/img/photo-f153456016-960.webp 960w, assets/img/photo-f153456016.webp 1280w" sizes="(max-width: 639px) 100vw, 520px" width="1280" height="719" alt="A hurricane's spiral cloud over the Gulf of Mexico, seen from orbit" loading="eager" decoding="async" data-source="stand-in" data-subject="a storm seen from orbit">
+      </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Request a demo</h2>
+        <p>We replay a week of your telemetry and show what Astrel would have caught.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href="mailto:hello@astrel.example?subject=Demo">Request a demo<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"></path><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"></path></svg></a>
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-6 stack-4">
+          <a class="footer__mark" href="#top">Astrel</a>
+          <p class="footer__lede">Flight software that decides on board.</p>
+        </div>
+        <div class="span-3 start-7 footer__col"><h3>Product</h3><ul><li><a href="#autonomy">Autonomy</a></li><li><a href="#platform">Platform</a></li><li><a href="#how">Process</a></li></ul></div>
+        <div class="span-3 footer__col"><h3>Learn</h3><ul><li><a href="#orbit">Orbit</a></li><li><a href="#faq">Questions</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>© 2026 Astrel</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* the next-contact tile counts down and starts again; reduced motion keeps it still */
+(function(){var c=document.querySelector('[data-clock]'),b=document.querySelector('[data-bar]');if(!c||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+var t0=+c.dataset.clock,t=t0;setInterval(function(){t=t<=0?t0:t-1;var h=String(t/3600|0).padStart(2,'0'),m=String(t%3600/60|0).padStart(2,'0'),s=String(t%60).padStart(2,'0');c.textContent=h+':'+m+':'+s;b.style.setProperty('--w',(100-t/t0*100*0.6+22)+'%')},1000)})();
+</script>
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+<script type="module" src="assets/diagrams/mount.js"></script>
+
+
+<svg width="0" height="0" aria-hidden="true" style="position: absolute; pointer-events: none;"><filter id="mo-lt-1" x="-5%" y="-20%" width="110%" height="140%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.006 0.013" numOctaves="1" seed="7" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter></svg></body></html>

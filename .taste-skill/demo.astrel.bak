@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astrel demo: storm simulator for one satellite</title>
+<meta name="description" content="Pick a storm and an orbit, then watch one satellite with and without Astrel.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#04060c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box} html,body{margin:0}
+:root{--bg:#04060c;--ink:#e9edf3;--muted:#8891a1;--acc:#5ab9fc;--ok:#7dffc4;--bad:#ff8a5c;--line:rgb(255 255 255/.12)}
+html{background:var(--bg)} body{background:transparent;color:var(--ink);font:400 16px/1.5 Epilogue,system-ui,sans-serif;min-height:100vh}
+.galaxy{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+header,main{position:relative;z-index:2}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+header .wrap{display:flex;justify-content:space-between;align-items:center;height:72px}
+.logo{display:flex;gap:10px;align-items:center;color:var(--ink);text-decoration:none;font-size:20px;letter-spacing:-.02em}
+.logo b{width:22px;height:22px;border-radius:6px;background:var(--acc);color:#04060c;display:grid;place-items:center;font-size:13px}
+a.back{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:2px}
+a.back:hover{border-color:var(--acc)}
+h1{font:400 clamp(36px,5.5vw,72px)/1.02 Epilogue;letter-spacing:-.04em;margin:32px 0 16px;max-width:16ch}
+.lead{font-size:20px;line-height:1.5;max-width:56ch;margin:0 0 40px}
+.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;padding-bottom:64px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.panel{background:rgb(10 14 26/.78);backdrop-filter:blur(14px);border-radius:20px;box-shadow:0 0 0 1px var(--line);padding:24px}
+.ctl{display:grid;gap:22px;align-content:start}
+label{display:grid;gap:10px;font-size:14px;color:var(--muted)}
+label span{display:flex;justify-content:space-between;color:var(--ink);font-size:16px}
+label b{font:500 16px 'JetBrains Mono',monospace;color:var(--acc)}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.sw{display:flex;justify-content:space-between;align-items:center;font-size:16px;color:var(--ink);cursor:pointer}
+.sw input{appearance:none;width:52px;height:30px;border-radius:99px;background:rgb(255 255 255/.14);position:relative;cursor:pointer;transition:background .2s;margin:0}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw input:checked{background:var(--acc)} .sw input:checked::after{transform:translateX(22px)}
+button{font:500 16px Epilogue;height:48px;border-radius:12px;border:0;background:var(--acc);color:#04060c;cursor:pointer;transition:transform .15s,filter .15s}
+button:hover{filter:brightness(1.1);transform:translateY(-1px)} button:active{transform:translateY(1px)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+canvas#chart{width:100%;height:auto;aspect-ratio:16/8;display:block}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+@media(max-width:600px){.res{grid-template-columns:1fr}}
+.card{border-radius:14px;padding:16px 18px;background:rgb(255 255 255/.05);display:grid;gap:4px}
+.card small{color:var(--muted);font-size:14px} .card strong{font:500 28px/1.1 Epilogue;letter-spacing:-.02em}
+.card.ok strong{color:var(--ok)} .card.bad strong{color:var(--bad)}
+.legend{display:flex;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-bottom:12px}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:8px;vertical-align:middle}
+.note{font-size:14px;color:var(--muted);margin-top:16px;max-width:70ch}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="index.html"><b>A</b>Astrel</a><a class="back" href="index.html">Back to the site</a></div></header>
+<main><div class="wrap">
+  <h1>Storm simulator for one satellite</h1>
+  <p class="lead">Choose a storm and an orbit. The chart shows the satellite's altitude over four days, with and without Astrel on board.</p>
+  <div class="grid">
+    <section class="panel ctl" aria-label="Controls">
+      <label for="g"><span>Storm strength <b id="gv">G4</b></span><input id="g" type="range" min="1" max="5" step="1" value="4"></label>
+      <label for="alt"><span>Starting altitude <b id="av">210 km</b></span><input id="alt" type="range" min="200" max="550" step="10" value="210"></label>
+      <label class="sw" for="on"><span style="display:block">Astrel on board</span><input id="on" type="checkbox" checked></label>
+      <button id="play" type="button">Run the storm again</button>
+      <p class="note">210 km is the low parking orbit Starlink used in February 2022. Higher orbits feel much less drag.</p>
+    </section>
+    <section class="panel" aria-label="Result">
+      <div class="legend"><span><i style="background:#5ab9fc"></i>With Astrel</span><span><i style="background:#ff8a5c"></i>Without Astrel</span><span><i style="background:rgb(125 255 196/.5)"></i>Storm</span></div>
+      <canvas id="chart" width="960" height="480" role="img" aria-label="Altitude over 96 hours with and without Astrel"></canvas>
+      <div class="res" aria-live="polite">
+        <div class="card" id="r1"><small>Without Astrel</small><strong id="t1">-</strong></div>
+        <div class="card" id="r2"><small>With Astrel</small><strong id="t2">-</strong></div>
+      </div>
+      <p class="note">Illustrative model, not flight data: drag grows with storm strength and falls with altitude. With Astrel on, the satellite is raised 25 km as the storm is forecast and turned edge-on to cut drag while the storm passes. The satellite is counted as lost below 150 km.</p>
+    </section>
+  </div>
+</div></main>
+<script src="assets/galaxy.js" defer></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const cv = $('chart'), x = cv.getContext('2d'), T = 96, DT = .25, N = T / DT, STORM_AT = 44, LOST = 150;
+  function sim(G, h0, astrel) {
+    const out = [h0]; let h = h0, lost = -1, raised = false;
+    for (let i = 1; i <= N; i++) {
+      const t = i * DT, s = Math.exp(-Math.pow((t - STORM_AT) / 9, 2));          // storm bell curve
+      const m = 1 + G * G * .7 * s;                                              // density boost
+      if (astrel && !raised && t >= STORM_AT - 20) { h += 25; raised = true; }   // lifted on the forecast
+      const area = astrel && t > STORM_AT - 14 && t < STORM_AT + 16 ? .45 : 1;   // edge-on during the storm
+      const rate = .05 * Math.exp(-(h - 300) / 45) * m * area;                   // km per hour
+      h -= rate * DT; if (h < LOST && lost < 0) lost = t; out.push(lost >= 0 ? Math.max(h, LOST - 1) : h);
+      if (lost >= 0) h = LOST - 1;
+    }
+    return { out, lost };
+  }
+  let prog = 0, raf;
+  function draw() {
+    const G = +$('g').value, h0 = +$('alt').value, on = $('on').checked;
+    $('gv').textContent = 'G' + G; $('av').textContent = h0 + ' km';
+    const a = sim(G, h0, false), b = sim(G, h0, true), shown = on ? b : { out: Array(N + 1).fill(NaN), lost: -1 };
+    const W = cv.width, H = cv.height, L = 64, R = 16, Tp = 16, B = 44, pw = W - L - R, ph = H - Tp - B;
+    const all = [...a.out, ...(on ? b.out : [])], hi = Math.max(...all) + 15, lo = Math.min(LOST - 20, Math.min(...all));
+    const X = i => L + i / N * pw, Y = v => Tp + (1 - (v - lo) / (hi - lo)) * ph;
+    x.clearRect(0, 0, W, H); x.font = '20px JetBrains Mono, monospace';
+    // storm band
+    const g = x.createLinearGradient(X(STORM_AT / DT - 36), 0, X(STORM_AT / DT + 36), 0);
+    g.addColorStop(0, 'rgba(125,255,196,0)'); g.addColorStop(.5, 'rgba(125,255,196,.18)'); g.addColorStop(1, 'rgba(125,255,196,0)');
+    x.fillStyle = g; x.fillRect(X(STORM_AT / DT - 36), Tp, X(STORM_AT / DT + 36) - X(STORM_AT / DT - 36), ph);
+    // grid
+    x.strokeStyle = 'rgba(255,255,255,.1)'; x.fillStyle = '#8891a1'; x.lineWidth = 1;
+    for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4, y = Y(v); x.beginPath(); x.moveTo(L, y); x.lineTo(W - R, y); x.stroke(); x.fillText(Math.round(v), 8, y + 6); }
+    for (let t = 0; t <= T; t += 24) x.fillText(t + ' h', X(t / DT) - 18, H - 12);
+    // lost line
+    x.strokeStyle = 'rgba(255,138,92,.7)'; x.setLineDash([8, 8]); x.beginPath(); x.moveTo(L, Y(LOST)); x.lineTo(W - R, Y(LOST)); x.stroke(); x.setLineDash([]);
+    x.fillStyle = '#ff8a5c'; x.fillText('lost', W - R - 60, Y(LOST) - 8);
+    const upto = Math.floor(prog * N);
+    const line = (arr, col) => { x.strokeStyle = col; x.lineWidth = 4; x.lineJoin = 'round'; x.beginPath(); let st = false;
+      for (let i = 0; i <= upto; i++) { if (isNaN(arr[i])) continue; st ? x.lineTo(X(i), Y(arr[i])) : (x.moveTo(X(i), Y(arr[i])), st = true); } x.stroke();
+      if (st && !isNaN(arr[upto])) { x.fillStyle = col; x.beginPath(); x.arc(X(upto), Y(arr[upto]), 8, 0, 6.283); x.fill(); } };
+    line(a.out, '#ff8a5c'); if (on) line(b.out, '#5ab9fc');
+    const done = prog >= 1, fmt = r => r.lost >= 0 ? 'Lost after ' + Math.round(r.lost) + ' h' : 'Survives, ' + Math.round(r.out[N]) + ' km';
+    $('t1').textContent = done ? fmt(a) : 'Running'; $('r1').className = 'card ' + (done ? (a.lost >= 0 ? 'bad' : 'ok') : '');
+    $('t2').textContent = !on ? 'Switched off' : done ? fmt(b) : 'Running'; $('r2').className = 'card ' + (on && done ? (b.lost >= 0 ? 'bad' : 'ok') : '');
+  }
+  function run() { cancelAnimationFrame(raf); const t0 = performance.now(), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) { prog = 1; return draw(); }
+    (function step(n) { prog = Math.min(1, (n - t0) / 5500); draw(); if (prog < 1) raf = requestAnimationFrame(step); })(t0); }
+  ['g', 'alt', 'on'].forEach(id => $(id).addEventListener('input', run)); $('play').addEventListener('click', run); run();
+})();
+</script>
+</body>
+</html>

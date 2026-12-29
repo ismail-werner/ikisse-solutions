@@ -1,0 +1,4 @@
+gate: checking index.html (software); this takes a few minutes on a CPU Chrome
+gate: no open FAIL
+  22 WARN (not blocking), first: nav header.nav.nav--centre > div.wrap.nav__b; cut-text div.d-win__body > div.fleet > div.t:nth-; scroll-reveal div.wrap > div.grid > div.span-6.stack-6; cta section#platform "Four jobs on board. Al; links header.nav.nav--centre > div.wrap.nav__b
+GATE: PASS

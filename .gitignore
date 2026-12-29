@@ -1,3 +1,8 @@
-.taste-skill/
-shots/
-.claude/
+# browser profile and local settings
+.taste-skill/chrome-check/
+.claude/settings.local.json
+# logs that contain local file paths
+.taste-skill/cons.txt
+.taste-skill/consistency/report.json
+.taste-skill/gate/consistency/report.json
+.taste-skill/gate2.txt
