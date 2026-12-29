@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,100..125,600..700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/system.css">
 <link rel="stylesheet" href="assets/ui/cards.css">
 <link rel="stylesheet" href="assets/motion/motion.css">
@@ -151,6 +152,7 @@ header.nav { position: fixed; background: rgb(5 8 15 / .72); backdrop-filter: bl
 /* steps */
 #how .grid { align-items: stretch; }
 </style>
+<link rel="stylesheet" href="assets/brand.css">
 </head>
 <body>
 <div id="intro" aria-hidden="true"><div class="intro__mark"><img class="intro__brand" src="assets/logo.png" alt="" width="1425" height="177"><span class="intro__num" data-count>000</span><span class="intro__line"><i data-bar></i></span><span>SATELLITE TECHNOLOGY CONSULTING</span></div></div>
@@ -166,10 +168,11 @@ header.nav { position: fixed; background: rgb(5 8 15 / .72); backdrop-filter: bl
 <header class="nav nav--centre">
   <div class="wrap nav__bar">
     <a class="skip-link" href="#top">Skip to content</a>
-    <a class="nav__logo" href="#top"><img class="brand" src="assets/logo.png" alt="Ikisse Solutions" width="1425" height="177"></a>
+    <a class="nav__logo" href="#top"><img class="brand" src="assets/logo.png" alt="Ikisse Solutions" translate="no" width="1425" height="177"></a>
     <nav class="nav__links" aria-label="Main">
       <div class="nav__item"><a class="nav__link" href="#autonomy">Problems</a></div>
       <div class="nav__item"><a class="nav__link" href="#platform">Services</a></div>
+      <div class="nav__item"><a class="nav__link" href="#check">Mission check</a></div>
       <div class="nav__item"><a class="nav__link" href="#orbit">Why now</a></div>
       <div class="nav__item"><a class="nav__link" href="#how">Process</a></div>
       <div class="nav__item"><a class="nav__link" href="demo.html">Demo</a></div>
@@ -181,6 +184,8 @@ header.nav { position: fixed; background: rgb(5 8 15 / .72); backdrop-filter: bl
   </div>
 </header>
 
+<div class="flight" aria-hidden="true"></div>
+
 <main id="top">
   <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text">
@@ -188,7 +193,7 @@ header.nav { position: fixed; background: rgb(5 8 15 / .72); backdrop-filter: bl
         <a class="pill" href="#platform"><span>For satellite teams</span><span class="muted">See the services</span></a>
         <h1 id="hero-h" aria-label="Satellite technology consulting">Satellite technology consulting</h1>
         <p class="hero__lead">Ikisse Solutions helps satellite teams design, test and protect spacecraft, from flight software to solar storm planning.</p>
-        <div class="btn-row"><a class="btn btn--primary" href="#contact">Book a consultation</a><a class="btn btn--secondary" href="demo.html">Try the storm demo</a></div>
+        <div class="btn-row"><a class="btn btn--primary" href="#check">Run a mission check</a><a class="btn btn--secondary" href="demo.html">Try the storm demo</a></div>
       </div>
       <div class="hero__window" role="img" aria-label="Example mission review: a client asks about a solar storm and receives a recommendation">
         <div class="ly-piece d-win d-win--dark" aria-hidden="true">
@@ -282,6 +287,27 @@ header.nav { position: fixed; background: rgb(5 8 15 / .72); backdrop-filter: bl
     </div>
   </section>
 
+  <section class="section" id="check" aria-labelledby="check-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="check-h">Run a mission check</h2><p>Three answers give you a starting plan. Nothing is sent until you email it.</p></div>
+      <div class="check">
+        <form id="check-form">
+          <fieldset><legend>Where does it fly?</legend><div class="opts"><label><input type="radio" name="orbit" value="low"><span>Below 400 km</span></label><label><input type="radio" name="orbit" value="mid" checked><span>400 to 600 km</span></label><label><input type="radio" name="orbit" value="high"><span>Above 600 km</span></label></div></fieldset>
+          <fieldset><legend>Where is the mission?</legend><div class="opts"><label><input type="radio" name="stage" value="design"><span>Designing</span></label><label><input type="radio" name="stage" value="build" checked><span>Building</span></label><label><input type="radio" name="stage" value="fly"><span>Flying</span></label></div></fieldset>
+          <fieldset><legend>What worries you most?</legend><div class="opts"><label><input type="radio" name="risk" value="storm" checked><span>Solar storms</span></label><label><input type="radio" name="risk" value="software"><span>Software faults</span></label><label><input type="radio" name="risk" value="ops"><span>Operations</span></label><label><input type="radio" name="risk" value="unsure"><span>Not sure yet</span></label></div></fieldset>
+        </form>
+        <div class="check__out" aria-live="polite">
+          <p class="small">Suggested service</p>
+          <span class="check__name" id="check-name">Space weather plan</span>
+          <ol id="check-steps"></ol>
+          <p id="check-orbit"></p>
+          <p class="small">A starting point, not an engineering assessment.</p>
+          <div class="btn-row"><a class="btn btn--primary" id="check-mail" href="mailto:?subject=Consultation">Email this plan</a><button class="btn btn--secondary" id="check-copy" type="button">Copy plan</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="section ground-surface" id="orbit" aria-labelledby="orbit-h">
     <div class="wrap">
       <div class="grid">
@@ -348,7 +374,7 @@ header.nav { position: fixed; background: rgb(5 8 15 / .72); backdrop-filter: bl
     <div class="closing__links">
       <div class="grid">
         <div class="span-6 stack-4">
-          <a class="footer__mark" href="#top"><img class="brand" src="assets/logo.png" alt="Ikisse Solutions" width="1425" height="177"></a>
+          <a class="footer__mark" href="#top"><img class="brand" src="assets/logo.png" alt="Ikisse Solutions" translate="no" width="1425" height="177"></a>
           <p class="footer__lede">Consulting for satellite technologies.</p>
         </div>
         <div class="span-3 start-7 footer__col"><h3>Company</h3><ul><li><a href="#autonomy">Problems</a></li><li><a href="#platform">Services</a></li><li><a href="#how">Process</a></li></ul></div>
@@ -367,6 +393,7 @@ header.nav { position: fixed; background: rgb(5 8 15 / .72); backdrop-filter: bl
 <script src="assets/galaxy.js" defer></script>
 <script src="assets/planet.js" defer></script>
 <script src="assets/premium.js" defer></script>
+<script src="assets/brand.js" defer></script>
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>

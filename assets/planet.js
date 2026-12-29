@@ -123,6 +123,7 @@
 
   const clock = new THREE.Clock(); let t = 0, vis = true;
   function frame() {
+    if (window.__paused) return requestAnimationFrame(frame);
     const dt = Math.min(.05, clock.getDelta()); t += dt;
     const storm = Math.pow(Math.max(0, Math.sin(t * .5 - .6)), 2); window.__storm = storm;
     U.uTime.value = t; U.uStorm.value = storm;

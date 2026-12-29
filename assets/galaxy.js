@@ -36,6 +36,7 @@
   }
 
   function frame(now) {
+    if (window.__paused) return requestAnimationFrame(frame);
     const dt = Math.min(50, now - last) || 16; last = now;
     const prev = p;
     p += (pTarget - p) * Math.min(1, dt / 120);         // eased scroll
