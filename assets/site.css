@@ -1,0 +1,91 @@
+/* Ikisse Solutions: calm, institutional. Flat colour, photography, square edges, no autoplay motion. */
+:root { --navy: #07162c; --black: #030a16; --blue: #0b5cad; --sky: #7cc0ff; --grey: #f2f4f7; --ink: #101828; --muted: #475467; --line: #d0d5dd; }
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 80px; }
+body { margin: 0; background: #fff; color: var(--ink); font: 400 17px/1.6 "Public Sans", system-ui, sans-serif; }
+img { max-width: 100%; display: block; }
+a { color: var(--blue); }
+a, button, label { touch-action: manipulation; }
+:focus-visible { outline: 3px solid #f5a524; outline-offset: 2px; }
+h1, h2, h3 { line-height: 1.15; letter-spacing: -.015em; margin: 0 0 16px; text-wrap: balance; }
+h1 { font-size: clamp(36px, 5vw, 60px); font-weight: 600; }
+h2 { font-size: clamp(28px, 3.2vw, 40px); font-weight: 600; }
+h3 { font-size: 21px; font-weight: 600; }
+p { margin: 0 0 16px; }
+.wrap { width: min(1200px, 100% - 48px); margin-inline: auto; }
+.skip { position: absolute; left: -999px; } .skip:focus { left: 16px; top: 16px; z-index: 20; background: #fff; padding: 8px 12px; }
+
+.top { position: sticky; top: 0; z-index: 10; background: var(--black); border-bottom: 1px solid rgb(255 255 255 / .12); }
+.top .wrap { display: flex; align-items: center; gap: 32px; min-height: 72px; }
+.top .logo img { width: auto; height: 20px; }
+.top nav { display: flex; gap: 28px; margin-left: auto; }
+.top nav a { color: #fff; text-decoration: none; font-size: 15px; padding: 24px 0; border-bottom: 3px solid transparent; }
+.top nav a:hover { border-color: var(--sky); }
+.menu { display: none; margin-left: auto; background: none; border: 1px solid rgb(255 255 255 / .35); color: #fff; font: inherit; font-size: 15px; padding: 8px 14px; cursor: pointer; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px; padding: 0 22px; border: 1px solid var(--blue); background: var(--blue); color: #fff; font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer; transition: background-color .15s; }
+.btn:hover { background: #084a8c; }
+.btn--line { background: transparent; border-color: currentColor; color: inherit; }
+.btn--line:hover { background: rgb(127 127 127 / .18); }
+.btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+
+.hero { position: relative; isolation: isolate; color: #fff; background: var(--navy); min-height: min(78vh, 720px); display: flex; align-items: flex-end; }
+.hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(3 10 22 / .92) 0, rgb(3 10 22 / .65) 50%, rgb(3 10 22 / .15)); }
+.hero .wrap { padding: 96px 0 64px; }
+.hero h1 { max-width: 16ch; }
+.hero p { font-size: 20px; max-width: 52ch; margin: 0; }
+
+section.band { padding: 88px 0; }
+.band--grey { background: var(--grey); }
+.band--navy { background: var(--navy); color: #fff; }
+.band--navy a { color: var(--sky); } .band--navy .btn { color: #fff; }
+.lead { font-size: 19px; color: var(--muted); max-width: 60ch; margin-bottom: 40px; }
+.band--navy .lead { color: #c3cede; }
+.cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.card { background: #fff; border: 1px solid var(--line); display: flex; flex-direction: column; }
+.card img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.card div { padding: 24px; }
+.card p { color: var(--muted); margin: 0; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; }
+.figures { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 32px 0 0; }
+.figures div { border-top: 2px solid var(--sky); padding-top: 16px; }
+.figures b { display: block; font-size: 48px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.figures span { color: #c3cede; font-size: 15px; }
+.steps { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+.steps li { counter-increment: s; border-top: 3px solid var(--blue); padding-top: 20px; }
+.steps li::before { content: "Step " counter(s); display: block; color: var(--blue); font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+details { border-top: 1px solid var(--line); padding: 18px 0; }
+details:last-of-type { border-bottom: 1px solid var(--line); }
+summary { cursor: pointer; font-weight: 600; }
+details p { margin: 12px 0 0; color: var(--muted); }
+
+fieldset { border: 0; margin: 0 0 24px; padding: 0; min-width: 0; }
+legend { padding: 0; margin-bottom: 10px; font-weight: 600; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opts label { position: relative; cursor: pointer; }
+.opts input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.opts span { display: block; padding: 9px 16px; border: 1px solid var(--line); background: #fff; font-size: 15px; }
+.opts label:hover span { border-color: var(--blue); }
+.opts input:checked + span { background: var(--navy); border-color: var(--navy); color: #fff; }
+.opts input:focus-visible + span { outline: 3px solid #f5a524; outline-offset: 2px; }
+.result { background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--blue); padding: 32px; }
+.result ol { padding-left: 20px; }
+.small { font-size: 14px; color: var(--muted); }
+
+.foot { background: var(--black); color: #c3cede; padding: 56px 0 32px; font-size: 15px; }
+.foot a { color: #fff; }
+.foot .logo img { width: min(280px, 100%); height: auto; margin-bottom: 16px; }
+.foot .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 32px; }
+.foot .legal { border-top: 1px solid rgb(255 255 255 / .14); margin-top: 32px; padding-top: 20px; font-size: 14px; }
+
+@media (max-width: 860px) {
+  .cols, .split { grid-template-columns: 1fr; gap: 32px; }
+  .menu { display: block; }
+  .top .wrap { flex-wrap: wrap; gap: 0; }
+  .top nav { display: none; width: 100%; flex-direction: column; gap: 0; padding-bottom: 12px; }
+  .top nav.open { display: flex; }
+  .top nav a { padding: 12px 0; }
+  section.band { padding: 56px 0; }
+  .hero::after { background: rgb(3 10 22 / .72); }
+}

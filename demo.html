@@ -5,56 +5,52 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ikisse Solutions: storm simulator for one satellite</title>
 <meta name="description" content="Pick a storm and an orbit, then watch one satellite with and without a storm plan.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ikisse Solutions: storm simulator for one satellite">
+<meta property="og:description" content="Pick a storm and an orbit, then watch one satellite with and without a storm plan.">
+<meta property="og:image" content="share.jpg">
+<meta name="theme-color" content="#030a16">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#04060c">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,100..125,600..700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
 <style>
-*{box-sizing:border-box} html,body{margin:0}
-:root{--bg:#04060c;--ink:#e9edf3;--muted:#8891a1;--acc:#5ab9fc;--ok:#7dffc4;--bad:#ff8a5c;--line:rgb(255 255 255/.12)}
-html{background:var(--bg)} body{background:transparent;color:var(--ink);font:400 16px/1.5 Epilogue,system-ui,sans-serif;min-height:100vh}
-.galaxy{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
-header,main{position:relative;z-index:2}
-.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
-header .wrap{display:flex;justify-content:space-between;align-items:center;height:72px}
-.logo{display:flex;gap:10px;align-items:center;color:var(--ink);text-decoration:none;font-size:20px;letter-spacing:-.02em}
-.logo b{width:22px;height:22px;border-radius:6px;background:var(--acc);color:#04060c;display:grid;place-items:center;font-size:13px}
-a.back{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:2px}
-a.back:hover{border-color:var(--acc)}
-h1{font:400 clamp(36px,5.5vw,72px)/1.02 Epilogue;letter-spacing:-.04em;margin:32px 0 16px;max-width:16ch}
-.lead{font-size:20px;line-height:1.5;max-width:56ch;margin:0 0 40px}
+:root{--bg:#030a16;--acc:#5ab9fc;--ok:#7dffc4;--bad:#ff8a5c;--lines:rgb(255 255 255/.14)}
+body{background:var(--navy);color:#fff}
+main{padding-top:48px}
+main .lead{color:#c3cede}
 .grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;padding-bottom:64px}
 @media(max-width:900px){.grid{grid-template-columns:1fr}}
-.panel{background:rgb(10 14 26/.78);backdrop-filter:blur(14px);border-radius:20px;box-shadow:0 0 0 1px var(--line);padding:24px}
+.panel{background:rgb(10 14 26/.78);backdrop-filter:blur(14px);border-radius:0;box-shadow:0 0 0 1px var(--lines);padding:24px}
 .ctl{display:grid;gap:22px;align-content:start}
-label{display:grid;gap:10px;font-size:14px;color:var(--muted)}
-label span{display:flex;justify-content:space-between;color:var(--ink);font-size:16px}
+label{display:grid;gap:10px;font-size:14px;color:#a9b6c9}
+label span{display:flex;justify-content:space-between;color:#fff;font-size:16px}
 label b{font:500 16px 'JetBrains Mono',monospace;color:var(--acc)}
 input[type=range]{width:100%;accent-color:var(--acc);height:28px}
-.sw{display:flex;justify-content:space-between;align-items:center;font-size:16px;color:var(--ink);cursor:pointer}
+.sw{display:flex;justify-content:space-between;align-items:center;font-size:16px;color:#fff;cursor:pointer}
 .sw input{appearance:none;width:52px;height:30px;border-radius:99px;background:rgb(255 255 255/.14);position:relative;cursor:pointer;transition:background .2s;margin:0}
 .sw input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
 .sw input:checked{background:var(--acc)} .sw input:checked::after{transform:translateX(22px)}
-button{font:500 16px Epilogue;height:48px;border-radius:12px;border:0;background:var(--acc);color:#04060c;cursor:pointer;transition:transform .15s,filter .15s}
-button:hover{filter:brightness(1.1);transform:translateY(-1px)} button:active{transform:translateY(1px)}
-:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 canvas#chart{width:100%;height:auto;aspect-ratio:16/8;display:block}
 .res{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
 @media(max-width:600px){.res{grid-template-columns:1fr}}
-.card{border-radius:14px;padding:16px 18px;background:rgb(255 255 255/.05);display:grid;gap:4px}
-.card small{color:var(--muted);font-size:14px} .card strong{font:500 28px/1.1 Epilogue;letter-spacing:-.02em}
+.card{border-radius:0;padding:16px 18px;background:rgb(255 255 255/.05);display:grid;gap:4px}
+.card small{color:#a9b6c9;font-size:14px} .card strong{font:500 28px/1.1 inherit;letter-spacing:-.02em}
 .card.ok strong{color:var(--ok)} .card.bad strong{color:var(--bad)}
-.legend{display:flex;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin-bottom:12px}
+.legend{display:flex;gap:20px;flex-wrap:wrap;font-size:14px;color:#a9b6c9;margin-bottom:12px}
 .legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:8px;vertical-align:middle}
-.note{font-size:14px;color:var(--muted);margin-top:16px;max-width:70ch}
+.note{font-size:14px;color:#a9b6c9;margin-top:16px;max-width:70ch}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-<link rel="stylesheet" href="assets/brand.css">
 </head>
 <body>
-<header><div class="wrap"><a class="logo" href="index.html"><img src="assets/logo.png" alt="Ikisse Solutions" width="1425" height="177" style="height:20px;width:auto"></a><a class="back" href="index.html">Back to the site</a></div></header>
-<main><div class="wrap">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap">
+  <a class="logo" href="index.html"><img src="assets/logo.png" alt="Ikisse Solutions" translate="no" width="1425" height="177"></a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Main"><a href="index.html#services">Services</a><a href="index.html#check">Mission check</a><a href="index.html#why">Why now</a><a href="index.html#process">Process</a><a href="demo.html">Storm demo</a><a href="index.html#contact">Contact</a></nav>
+</div></header>
+<main id="main"><div class="wrap">
   <h1>Storm simulator for one satellite</h1>
   <p class="lead">Choose a storm and an orbit. The chart shows the satellite's altitude over four days, with and without a storm response plan.</p>
   <div class="grid">
@@ -62,7 +58,7 @@ canvas#chart{width:100%;height:auto;aspect-ratio:16/8;display:block}
       <label for="g"><span>Storm strength <b id="gv">G4</b></span><input id="g" type="range" min="1" max="5" step="1" value="4"></label>
       <label for="alt"><span>Starting altitude <b id="av">210 km</b></span><input id="alt" type="range" min="200" max="550" step="10" value="210"></label>
       <label class="sw" for="on"><span style="display:block">Storm response plan</span><input id="on" type="checkbox" checked></label>
-      <button id="play" class="run" type="button">Run the storm again</button>
+      <button id="play" class="btn" type="button">Run the storm again</button>
       <p class="note">210 km is the low parking orbit Starlink used in February 2022. Higher orbits feel much less drag.</p>
     </section>
     <section class="panel" aria-label="Result">
@@ -76,8 +72,7 @@ canvas#chart{width:100%;height:auto;aspect-ratio:16/8;display:block}
     </section>
   </div>
 </div></main>
-<script src="assets/brand.js" defer></script>
-<script src="assets/galaxy.js" defer></script>
+<script src="assets/site.js" defer></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
