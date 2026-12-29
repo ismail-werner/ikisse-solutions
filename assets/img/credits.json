@@ -1,0 +1,64 @@
+{
+ "note": "Credits for the photographs in this folder: photos.mjs credits prints the footer block for the ones the pages use.",
+ "photos": [
+  {
+   "file": "photo-f152356890.webp",
+   "files": [
+    "photo-f152356890-500.webp",
+    "photo-f152356890-960.webp",
+    "photo-f152356890.webp"
+   ],
+   "id": "f152356890",
+   "alt": "Stars glitter above aurora in Earth's atmosphere (iss071e564695)",
+   "by": "NASA Johnson Space Center",
+   "licence": "Public domain",
+   "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Stars_glitter_above_aurora_in_Earth%27s_atmosphere_(iss071e564695).jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f150706880.webp",
+   "files": [
+    "photo-f150706880-500.webp",
+    "photo-f150706880-960.webp",
+    "photo-f150706880.webp"
+   ],
+   "id": "f150706880",
+   "alt": "The Canadarm2 robotic arm above the Mozambique Channel (iss071e361950)",
+   "by": "NASA Johnson Space Center",
+   "licence": "Public domain",
+   "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:The_Canadarm2_robotic_arm_above_the_Mozambique_Channel_(iss071e361950).jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f185395772-960.webp",
+   "files": [
+    "photo-f185395772-500.webp",
+    "photo-f185395772-960.webp"
+   ],
+   "id": "f185395772",
+   "alt": "Detroit, Michigan, pictured at night from the International Space Station (iss074e0334264)",
+   "by": "NASA Johnson Space Center",
+   "licence": "Public domain",
+   "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Detroit,_Michigan,_pictured_at_night_from_the_International_Space_Station_(iss074e0334264).jpg",
+   "source": "Wikimedia Commons"
+  },
+  {
+   "file": "photo-f153456016.webp",
+   "files": [
+    "photo-f153456016-500.webp",
+    "photo-f153456016-960.webp",
+    "photo-f153456016.webp"
+   ],
+   "id": "f153456016",
+   "alt": "Iss072e001649 (Sept 25, 2024) -- Hurricane Helene is pictured from the International Space Station as it orbited 257 above the Gulf of Mexico off the coast of Mississippi",
+   "by": "NASA Johnson Space Center",
+   "licence": "Public domain",
+   "licenceUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "page": "https://commons.wikimedia.org/wiki/File:Iss072e001649_(Sept_25,_2024)_--_Hurricane_Helene_is_pictured_from_the_International_Space_Station_as_it_orbited_257_above_the_Gulf_of_Mexico_off_the_coast_of_Mississippi.jpg",
+   "source": "Wikimedia Commons"
+  }
+ ]
+}
