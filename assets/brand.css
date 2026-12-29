@@ -1,0 +1,79 @@
+/* Ikisse brand layer, shared by the site and the demo. Taken from the logo: white, wide italic,
+   long flight lines ending in an arrow, one slant angle. */
+:root { --slant: -18deg; --white: #f5f8fc; }
+html { color-scheme: dark; scroll-padding-top: 88px; }
+a, button, label, input { touch-action: manipulation; }
+
+h1, h2, .t-stat, .orbit-stat .t-stat, #autonomy .mo-lt__type, .check__name {
+  font-family: "Archivo", system-ui, sans-serif !important; font-style: italic; font-stretch: 115%;
+  font-weight: 650 !important; letter-spacing: -.025em !important; text-wrap: balance;
+}
+h3 { font-style: italic; text-wrap: balance; }
+
+/* flight line under section titles, drawn when it scrolls into view */
+.section-head h2::after, #autonomy h2::after {
+  content: ""; display: block; width: min(280px, 60%); height: 10px; margin-top: 14px; background: var(--white);
+  clip-path: polygon(0 70%, calc(100% - 34px) 70%, 100% 0, calc(100% - 18px) 100%, 0 90%);
+  transform-origin: left; transition: transform .9s cubic-bezier(.2, .8, .2, 1);
+}
+.fx-wait h2::after { transform: scaleX(0); }
+
+/* slanted buttons: the shape is a skewed backing, so text and focus ring stay straight */
+.btn, button.run {
+  position: relative; isolation: isolate; background: none !important; border-color: transparent !important;
+  font-style: italic; font-weight: 650;
+}
+.btn::before, button.run::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--slant));
+  background: rgb(255 255 255 / .1); border: 1px solid rgb(255 255 255 / .28); transition: background-color .2s, transform .2s;
+}
+.btn--primary, button.run { color: #070a12 !important; }
+.btn--primary::before, button.run::before { background: var(--white); border-color: var(--white); }
+.btn--primary:hover::before, button.run:hover::before { background: #5ab9fc; border-color: #5ab9fc; }
+.btn--secondary:hover::before { background: rgb(255 255 255 / .2); }
+
+/* scroll progress: the logo's line flying across the bottom of the header */
+.flight { position: fixed; left: 0; top: 70px; z-index: 6; width: 100%; height: 8px; pointer-events: none; background: var(--white);
+  transform-origin: left; transform: scaleX(0); clip-path: polygon(0 75%, calc(100% - 26px) 75%, 100% 0, calc(100% - 14px) 100%, 0 100%); }
+@media (max-width: 639px) { .flight { top: 54px; } }
+
+.pause { position: fixed; right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 6; height: 36px; padding: 0 14px; cursor: pointer;
+  border: 1px solid rgb(255 255 255 / .22); border-radius: 4px; background: rgb(8 12 22 / .8); color: var(--white); font: 500 13px/1 system-ui, sans-serif; }
+.pause:hover { border-color: #5ab9fc; }
+
+#intro .intro__brand { animation: fly-in .9s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes fly-in { from { clip-path: inset(0 100% 0 0); transform: translateX(-40px); } to { clip-path: inset(0); transform: none; } }
+
+/* storm panel sits top left, clear of the hero console */
+#hud { top: 96px; bottom: auto; border-radius: 4px; }
+@media (max-width: 1199px) { #hud { display: none; } }
+
+/* mission check */
+.check { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; margin-top: 40px; }
+@media (max-width: 900px) { .check { grid-template-columns: 1fr; } }
+.check form { display: grid; gap: 28px; align-content: start; }
+.check fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.check legend { padding: 0; margin-bottom: 12px; font-weight: 600; }
+.check .opts { display: flex; flex-wrap: wrap; gap: 14px; padding-left: 8px; }
+.check .opts label { position: relative; cursor: pointer; isolation: isolate; }
+.check .opts input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.check .opts span { display: block; padding: 11px 16px; font-size: 15px; }
+.check .opts span::before { content: ""; position: absolute; inset: 0; z-index: -1; transform: skewX(var(--slant)); background: rgb(255 255 255 / .07); border: 1px solid rgb(255 255 255 / .2); }
+.check .opts label:hover span::before { border-color: #5ab9fc; }
+.check .opts input:checked + span { color: #070a12; font-weight: 600; }
+.check .opts input:checked + span::before { background: var(--white); border-color: var(--white); }
+.check .opts input:focus-visible + span::before { outline: 2px solid #5ab9fc; outline-offset: 3px; }
+.check__out { padding: 28px; border-top: 3px solid var(--white); background: rgb(10 15 28 / .82); align-self: start; }
+.check__out > p { margin: 0 0 16px; }
+.check__name { display: block; margin-bottom: 16px; font-size: clamp(26px, 3vw, 36px); line-height: 1.1; }
+.check__out ol { margin: 0 0 20px; padding-left: 20px; display: grid; gap: 10px; }
+.check__out .small { color: #a3adbd; font-size: 14px; }
+.check__out .btn-row { display: flex; flex-wrap: wrap; gap: 20px; margin: 24px 0 0; padding-left: 8px; }
+.check__out .btn { cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  .section-head h2::after, #autonomy h2::after, .btn::before { transition: none; }
+  #intro .intro__brand { animation: none; }
+}
+.btn--secondary { text-decoration: none !important; }
+@media (max-width: 639px) { .pause { height: 32px; padding: 0 10px; font-size: 12px; } }
